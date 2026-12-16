@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <title>Rail Board</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">RAIL<span>BOARD</span></div>
+    <div class="live"><i></i> DONNÉES FERROVIAIRES</div>
+    <div id="clock">--:--:--</div>
+  </header>
+
+  <main>
+    <section class="station-panel">
+      <div>
+        <div class="eyebrow">TABLEAU D'AFFICHAGE</div>
+        <h1 id="stationName">CHOISIR UNE GARE</h1>
+        <p id="stationInfo">Sélectionnez une gare française</p>
+      </div>
+      <div class="station-search">
+        <input id="stationSearch" placeholder="Rechercher une gare..."
+               autocomplete="off">
+        <div id="suggestions"></div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-type="departures">DÉPARTS</button>
+      <button class="tab" data-type="arrivals">ARRIVÉES</button>
+      <button id="favoriteButton" class="favorite">☆ FAVORIS</button>
+      <button id="fullscreenButton">PLEIN ÉCRAN ⛶</button>
+    </nav>
+
+    <section class="board">
+      <div class="board-heading">
+        <span>HEURE</span>
+        <span>DESTINATION / PROVENANCE</span>
+        <span>TRAIN</span>
+        <span>VOIE</span>
+        <span>INFORMATION</span>
+      </div>
+      <div id="rows">
+        <div class="empty">RECHERCHEZ UNE GARE POUR COMMENCER</div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="source">SOURCE : EN ATTENTE</span>
+      <span id="refreshInfo">ACTUALISATION AUTOMATIQUE</span>
+      <span id="updatedAt">--:--</span>
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
