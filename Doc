@@ -1,0 +1,187 @@
+
+# Rail Board 2.0
+
+Application d'affichage des départs et arrivées des gares françaises.
+
+## Architecture
+
+- Python 3.12 / FastAPI
+- HTML / CSS / JavaScript
+- API SNCF Open Data compatible Navitia
+- Docker
+- IBM Cloud Kubernetes Service
+- Traefik HTTPS
+- 2 replicas Kubernetes
+
+Aucune base de données n'est nécessaire.
+
+## Prérequis
+
+- Un cluster IBM Cloud Kubernetes Service opérationnel
+- kubectl configuré sur le cluster
+- Docker ou Podman
+- Un registre d'images accessible depuis IKS
+- Traefik installé avec le CRD IngressRoute
+- Un accès API SNCF Open Data / Navitia
+
+## 1. Préparer l'API SNCF
+
+Obtenir une clé API auprès du portail Open Data SNCF.
+
+Ne jamais placer la clé dans le code ou dans Git.
+
+## 2. Construire l'image
+
+À la racine du projet :
+
+```bash
+docker build -t rail-board:2.0.0 .
+```
+
+Pousser l'image vers ton registre IBM Cloud Container Registry :
+
+```bash
+docker tag rail-board:2.0.0 \
+  YOUR_REGISTRY/rail-board:2.0.0
+
+docker push YOUR_REGISTRY/rail-board:2.0.0
+```
+
+Remplacer YOUR_REGISTRY par le chemin réel de ton registre.
+
+## 3. Préparer Kubernetes
+
+Créer le namespace :
+
+```bash
+kubectl apply -f k8s/namespace.yaml
+```
+
+Créer le Secret contenant la clé API :
+
+```bash
+kubectl -n rail-board create secret generic rail-board-api \
+  --from-literal=api-token='TA_CLE_API'
+```
+
+Ne pas mettre la vraie clé dans un fichier YAML commité dans Git.
+
+## 4. Configurer l'image
+
+Dans k8s/deployment.yaml, remplacer :
+
+```yaml
+image: YOUR_REGISTRY/rail-board:2.0.0
+```
+
+par le chemin réel de l'image publiée.
+
+## 5. Déployer l'application
+
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/ingressroute.yaml
+```
+
+## 6. Vérifier le déploiement
+
+```bash
+kubectl -n rail-board get pods
+kubectl -n rail-board get svc
+kubectl -n rail-board get ingressroute
+```
+
+Vérifier les logs :
+
+```bash
+kubectl -n rail-board logs deployment/rail-board
+```
+
+Tester l'API :
+
+```bash
+kubectl -n rail-board port-forward svc/rail-board 8080:80
+```
+
+Puis ouvrir :
+
+http://localhost:8080/api/health
+
+## 7. Accéder au panneau
+
+Configurer le DNS du domaine vers l'adresse IP publique de Traefik.
+
+Ouvrir :
+
+https://rail-board.example.fr
+
+## 8. Mise à jour
+
+Construire et publier une nouvelle version de l'image :
+
+```bash
+docker build -t YOUR_REGISTRY/rail-board:2.0.1 .
+docker push YOUR_REGISTRY/rail-board:2.0.1
+```
+
+Modifier le tag dans deployment.yaml, puis :
+
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl -n rail-board rollout status deployment/rail-board
+```
+
+## 9. Dépannage
+
+Voir les pods :
+
+```bash
+kubectl -n rail-board get pods -o wide
+```
+
+Voir les événements :
+
+```bash
+kubectl -n rail-board get events --sort-by=.lastTimestamp
+```
+
+Voir les logs :
+
+```bash
+kubectl -n rail-board logs deployment/rail-board
+```
+
+Vérifier le Secret :
+
+```bash
+kubectl -n rail-board get secret rail-board-api
+```
+
+Vérifier l'API :
+
+```bash
+curl https://rail-board.example.fr/api/health
+```
+
+## 10. Limites de la version initiale
+
+Cette version utilise les horaires fournis par l'API configurée.
+
+Elle ne garantit pas la disponibilité des voies, retards et suppressions. Ces données dépendent des flux disponibles pour chaque gare.
+
+Le statut temps réel ne doit être affiché comme confirmé qu'après intégration d'un flux temps réel approprié (GTFS-RT, SIRI ou API fournisseur).
+
+Les favoris et la dernière gare sont conservés dans le navigateur, pas dans Kubernetes.
+
+## 11. Sécurité
+
+- HTTPS via Traefik
+- Clé API dans un Secret Kubernetes
+- Exécution du conteneur sans root
+- Système de fichiers en lecture seule
+- Suppression des Linux capabilities
+- Limites CPU et mémoire
+- Deux replicas pour la disponibilité
+
+Pour une production exposée, ajouter les contrôles d'accès nécessaires au niveau de Traefik ou de l'authentification d'entreprise.
