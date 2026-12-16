@@ -1,0 +1,17 @@
+
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rail-board
+  namespace: rail-board
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`rail-board.example.fr`)
+      kind: Rule
+      services:
+        - name: rail-board
+          port: 80
+  tls:
+    secretName: rail-board-tls
