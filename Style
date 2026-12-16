@@ -1,0 +1,217 @@
+
+:root {
+  --background: #050b14;
+  --panel: #0a1a2e;
+  --panel-light: #102743;
+  --blue: #123d66;
+  --yellow: #ffd447;
+  --white: #f5f7fb;
+  --muted: #9db0c7;
+  --green: #39d98a;
+  --orange: #ffad42;
+  --red: #ff5555;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.topbar {
+  height: 66px;
+  padding: 0 3%;
+  background: #02060c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--blue);
+}
+
+.brand {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+.brand span { color: var(--yellow); }
+
+.live {
+  color: var(--green);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.live i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+#clock {
+  color: var(--yellow);
+  font-size: 22px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+main { padding: 24px 3%; }
+
+.station-panel {
+  background: linear-gradient(110deg, #102d4b, #071426);
+  border: 1px solid #244c70;
+  padding: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.eyebrow {
+  color: var(--yellow);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 9px 0 5px;
+  color: var(--yellow);
+  font-size: clamp(26px, 4vw, 42px);
+  letter-spacing: 1px;
+}
+
+.station-panel p { margin: 0; color: var(--muted); }
+
+.station-search { width: min(360px, 100%); position: relative; }
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #020a13;
+  border: 1px solid #426789;
+  color: white;
+  font-size: 15px;
+}
+
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  background: #102743;
+}
+
+.suggestion {
+  padding: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #244c70;
+}
+.suggestion:hover { background: #1b4268; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 13px 20px;
+  border: 1px solid #315779;
+  background: #0b1c30;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+button:hover, button.active {
+  background: var(--yellow);
+  color: #071426;
+  border-color: var(--yellow);
+}
+
+.favorite { margin-left: auto; }
+
+.board {
+  background: #071426;
+  border: 1px solid #234a6e;
+  overflow: hidden;
+}
+
+.board-heading, .train-row {
+  display: grid;
+  grid-template-columns: 105px minmax(180px, 2fr) 100px 75px minmax(120px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+}
+
+.board-heading {
+  background: #123d66;
+  color: #d7e8f8;
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.train-row {
+  min-height: 76px;
+  border-bottom: 1px solid #1b3855;
+  background: #0b1c30;
+}
+.train-row:nth-child(even) { background: #0e2239; }
+
+.train-time {
+  color: var(--yellow);
+  font-size: 27px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.destination { font-size: 18px; font-weight: bold; }
+.train-type { color: var(--muted); font-size: 12px; }
+.platform { font-size: 18px; font-weight: bold; }
+.status { font-size: 12px; font-weight: bold; }
+.status.ok { color: var(--green); }
+.status.delay { color: var(--orange); }
+.status.cancelled { color: var(--red); }
+
+.empty {
+  padding: 50px 20px;
+  text-align: center;
+  color: var(--yellow);
+  letter-spacing: 2px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 3px;
+  color: var(--muted);
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  main { padding: 12px; }
+  .station-panel { align-items: stretch; flex-direction: column; }
+  .station-search { width: 100%; }
+  .board-heading { display: none; }
+  .train-row {
+    grid-template-columns: 75px 1fr 65px;
+    gap: 8px;
+    padding: 13px 10px;
+  }
+  .train-time { font-size: 22px; }
+  .destination { font-size: 15px; }
+  .platform { font-size: 14px; }
+  .train-type { grid-column: 2; }
+  .status { grid-column: 3; grid-row: 1 / span 2; }
+}
